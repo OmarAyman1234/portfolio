@@ -1,8 +1,21 @@
-import { useContext } from "react";
+import { useContext, useState, useEffect } from "react";
 import { ScrollContext } from "../../App";
 import { experience } from "../../Data/experience";
 
 function Experience() {
+  const [fullImage, setFullImage] = useState(null);
+
+  useEffect(() => {
+    if (!fullImage) return;
+    const onKey = (e) => e.key === "Escape" && setFullImage(null);
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden"; // stop page scrolling behind the overlay
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [fullImage]);
+
   const { experienceRef } = useContext(ScrollContext);
   return (
     <section id="experience" ref={experienceRef} className="section-container">
@@ -105,6 +118,7 @@ function Experience() {
                   key={i}
                   src={img}
                   alt={`${item.company.name} preview ${i + 1}`}
+                  onClick={() => setFullImage(img)}
                   className="mx-auto mt-4 rounded-md border border-gray-700/50 shadow-lg shadow-black/20"
                 />
               ))}
@@ -112,6 +126,28 @@ function Experience() {
           )}
         </div>
       ))}
+
+      {fullImage && (
+        <div
+          onClick={() => setFullImage(null)}
+          className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/90 p-4"
+        >
+          <button
+            onClick={() => setFullImage(null)}
+            className="absolute right-4 top-4 text-4xl text-white"
+            aria-label="Close"
+          >
+            &times;
+          </button>
+          <img
+            src={fullImage}
+            alt="Full size preview"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-full max-w-full rounded-md object-contain"
+          />
+        </div>
+      )}
+      
     </section>
   );
 }
